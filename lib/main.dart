@@ -1,8 +1,8 @@
-import 'screens/main_navigation.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:sqflite/sqflite.dart';
-
+import 'screens/login_screen.dart';
 import 'package:flutter/material.dart';
 
 Future<void> main() async {
@@ -28,7 +28,8 @@ class MadanCleanApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF168AAD)),
         scaffoldBackgroundColor: const Color(0xFFF5F9FC),
       ),
-      home: const MainNavigation(),
+      home: const LoginScreen(),
+      
     );
   }
 }
