@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:madanclean/main.dart';
 import 'services_screen.dart';
+import 'orders_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -13,13 +14,12 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int selectedIndex = 0;
 
-  final List<Widget> pages = const [
-    HomeScreen(),
-    ServicesScreen(),
-    Center(child: Text('Halaman Pesanan')),
-    Center(child: Text('Halaman Profil')),
-  ];
-
+final List<Widget> pages = [
+  const HomeScreen(),
+  const ServicesScreen(),
+  const OrdersScreen(),
+  const Center(child: Text('Halaman Profil')),
+];
   @override
   Widget build(BuildContext context) {
     return Scaffold(

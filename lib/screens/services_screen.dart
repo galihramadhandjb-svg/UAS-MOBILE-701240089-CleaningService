@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'booking_screen.dart';
 
 class ServicesScreen extends StatelessWidget {
   const ServicesScreen({super.key});
@@ -85,9 +86,29 @@ class ServicesScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BookingScreen(
+                              selectedService: service['name'] as String,
+                            ),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF168AAD),
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Pesan Sekarang'),
+                    ),
+                  ),
                 ],
               ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             ),
           );
         },
