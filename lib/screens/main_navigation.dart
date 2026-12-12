@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:madanclean/main.dart';
 import 'services_screen.dart';
 import 'orders_screen.dart';
+import 'profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -18,7 +19,7 @@ final List<Widget> pages = [
   const HomeScreen(),
   const ServicesScreen(),
   const OrdersScreen(),
-  const Center(child: Text('Halaman Profil')),
+ const ProfileScreen(), 
 ];
   @override
   Widget build(BuildContext context) {
