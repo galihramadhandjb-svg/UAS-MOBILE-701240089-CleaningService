@@ -1,7 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'edit_profile_screen.dart';
+import 'address_screen.dart';
+import 'orders_screen.dart';
+import 'help_screen.dart';
+import 'about_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final Map<String, dynamic> user;
 
   const ProfileScreen({
@@ -9,7 +14,77 @@ class ProfileScreen extends StatelessWidget {
     required this.user,
   });
 
-  Future<void> _logout(BuildContext context) async {
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late Map<String, dynamic> currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    currentUser = Map<String, dynamic>.from(widget.user);
+  }
+
+  Future<void> _openEditProfile() async {
+    final updatedUser = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfileScreen(
+          user: currentUser,
+        ),
+      ),
+    );
+
+    if (updatedUser != null && mounted) {
+      setState(() {
+        currentUser = updatedUser;
+      });
+    }
+  }
+
+  void _openAddress() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddressScreen(
+          user: currentUser,
+        ),
+      ),
+    );
+  }
+
+  void _openOrderHistory() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrdersScreen(
+          user: currentUser,
+        ),
+      ),
+    );
+  }
+
+  void _openHelp() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const HelpScreen(),
+      ),
+    );
+  }
+
+  void _openAbout() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AboutScreen(),
+      ),
+    );
+  }
+
+  Future<void> _logout() async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -40,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
       },
     );
 
-    if (confirm == true && context.mounted) {
+    if (confirm == true && mounted) {
       Navigator.pushNamedAndRemoveUntil(
         context,
         '/',
@@ -51,8 +126,11 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String userName = user['name']?.toString() ?? 'Pengguna';
-    final String userEmail = user['email']?.toString() ?? '-';
+    final String userName =
+        currentUser['name']?.toString() ?? 'Pengguna';
+
+    final String userEmail =
+        currentUser['email']?.toString() ?? '-';
 
     return Scaffold(
       appBar: AppBar(
@@ -103,31 +181,36 @@ class ProfileScreen extends StatelessWidget {
             profileMenu(
               Icons.person_outline,
               'Informasi Profil',
-              'Lihat informasi akun',
+              'Lihat dan ubah informasi akun',
+              onTap: _openEditProfile,
             ),
 
             profileMenu(
               Icons.location_on_outlined,
               'Alamat Saya',
               'Informasi alamat pemesanan',
+              onTap: _openAddress,
             ),
 
             profileMenu(
               Icons.history,
               'Riwayat Pesanan',
               'Lihat riwayat layanan',
+              onTap: _openOrderHistory,
             ),
 
             profileMenu(
               Icons.help_outline,
               'Bantuan',
               'Informasi bantuan aplikasi',
+              onTap: _openHelp,
             ),
 
             profileMenu(
               Icons.info_outline,
               'Tentang Aplikasi',
               'Informasi MadanClean',
+              onTap: _openAbout,
             ),
 
             const SizedBox(height: 20),
@@ -136,7 +219,7 @@ class ProfileScreen extends StatelessWidget {
               width: double.infinity,
               height: 50,
               child: ElevatedButton.icon(
-                onPressed: () => _logout(context),
+                onPressed: _logout,
                 icon: const Icon(Icons.logout),
                 label: const Text(
                   'Logout',
@@ -159,11 +242,17 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget profileMenu(IconData icon, String title, String subtitle) {
+  Widget profileMenu(
+    IconData icon,
+    String title,
+    String subtitle, {
+    VoidCallback? onTap,
+  }) {
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
+        onTap: onTap,
         leading: Icon(
           icon,
           color: const Color(0xFF168AAD),
@@ -173,7 +262,10 @@ class ProfileScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+        ),
       ),
     );
   }

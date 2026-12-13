@@ -26,7 +26,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -46,6 +46,7 @@ class DatabaseHelper {
     ''');
 
     await _createUsersTable(db);
+    await _createAddressesTable(db);
   }
 
   Future<void> _upgradeDB(
@@ -62,6 +63,10 @@ class DatabaseHelper {
         'ALTER TABLE bookings ADD COLUMN user_id INTEGER',
       );
     }
+
+    if (oldVersion < 4) {
+      await _createAddressesTable(db);
+    }
   }
 
   Future<void> _createUsersTable(Database db) async {
@@ -73,6 +78,18 @@ class DatabaseHelper {
         password_hash TEXT NOT NULL,
         password_salt TEXT NOT NULL,
         role TEXT NOT NULL DEFAULT 'pelanggan'
+      )
+    ''');
+  }
+
+  Future<void> _createAddressesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE addresses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        label TEXT NOT NULL,
+        address TEXT NOT NULL,
+        created_at TEXT NOT NULL
       )
     ''');
   }
@@ -110,7 +127,6 @@ class DatabaseHelper {
     });
   }
 
-  // Mengubah role akun menjadi Admin untuk keperluan pengaturan awal.
   Future<int> promoteUserToAdmin(String email) async {
     final db = await instance.database;
 
@@ -145,6 +161,85 @@ class DatabaseHelper {
     if (savedHash != enteredHash) return null;
 
     return user;
+  }
+
+  // Memperbarui nama pengguna.
+  Future<int> updateUser({
+    required int id,
+    required String name,
+  }) async {
+    final db = await instance.database;
+
+    return await db.update(
+      'users',
+      {'name': name.trim()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Menambahkan alamat pelanggan.
+  Future<int> addAddress({
+    required int userId,
+    required String label,
+    required String address,
+  }) async {
+    final db = await instance.database;
+
+    return await db.insert('addresses', {
+      'user_id': userId,
+      'label': label.trim(),
+      'address': address.trim(),
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  // Mengambil alamat milik pelanggan.
+  Future<List<Map<String, dynamic>>> getAddresses(
+    int userId,
+  ) async {
+    final db = await instance.database;
+
+    return await db.query(
+      'addresses',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      orderBy: 'id DESC',
+    );
+  }
+
+  // Mengubah alamat pelanggan.
+  Future<int> updateAddress({
+    required int id,
+    required int userId,
+    required String label,
+    required String address,
+  }) async {
+    final db = await instance.database;
+
+    return await db.update(
+      'addresses',
+      {
+        'label': label.trim(),
+        'address': address.trim(),
+      },
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
+    );
+  }
+
+  // Menghapus alamat pelanggan.
+  Future<int> deleteAddress({
+    required int id,
+    required int userId,
+  }) async {
+    final db = await instance.database;
+
+    return await db.delete(
+      'addresses',
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
+    );
   }
 
   // Membuat pesanan pelanggan.
