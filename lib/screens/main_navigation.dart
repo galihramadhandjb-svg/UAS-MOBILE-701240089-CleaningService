@@ -6,7 +6,12 @@ import 'orders_screen.dart';
 import 'profile_screen.dart';
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  final Map<String, dynamic> user;
+
+  const MainNavigation({
+    super.key,
+    required this.user,
+  });
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -15,14 +20,15 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int selectedIndex = 0;
 
-final List<Widget> pages = [
-  const HomeScreen(),
-  const ServicesScreen(),
-  const OrdersScreen(),
- const ProfileScreen(), 
-];
   @override
   Widget build(BuildContext context) {
+    final List<Widget> pages = [
+      const HomeScreen(),
+      const ServicesScreen(),
+      const OrdersScreen(),
+      ProfileScreen(user: widget.user),
+    ];
+
     return Scaffold(
       body: IndexedStack(
         index: selectedIndex,

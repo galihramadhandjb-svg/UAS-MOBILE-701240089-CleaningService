@@ -42,10 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const MainNavigation(),
-        ),
+      context,
+      MaterialPageRoute(
+      builder: (context) => MainNavigation(user: user),
+      ),
       );
     } catch (e) {
       if (!mounted) return;

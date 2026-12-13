@@ -2,10 +2,18 @@
 import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final Map<String, dynamic> user;
+
+  const ProfileScreen({
+    super.key,
+    required this.user,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final String userName = user['name']?.toString() ?? 'Pengguna';
+    final String userEmail = user['email']?.toString() ?? '-';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -32,12 +40,17 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 15),
 
-            const Text(
-              'Pengguna MadanClean',
-              style: TextStyle(
+            Text(
+              userName,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
+            ),
+
+            Text(
+              userEmail,
+              style: const TextStyle(color: Colors.grey),
             ),
 
             const Text(
