@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key});
+  final Map<String, dynamic> user;
+
+  const OrdersScreen({
+    super.key,
+    required this.user,
+  });
 
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
@@ -19,14 +24,32 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   void _loadOrders() {
-    _ordersFuture = DatabaseHelper.instance.getBookings();
+    final userId = widget.user['id'] as int;
+
+    _ordersFuture = DatabaseHelper.instance.getBookingsByUser(userId);
   }
 
   Future<void> _refreshOrders() async {
     setState(() {
       _loadOrders();
     });
+
     await _ordersFuture;
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'Menunggu':
+        return Colors.orange;
+      case 'Diproses':
+        return Colors.blue;
+      case 'Ditolak':
+        return Colors.red;
+      case 'Selesai':
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
   }
 
   @override
@@ -36,6 +59,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
         title: const Text('Riwayat Pesanan'),
         backgroundColor: const Color(0xFF168AAD),
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: _refreshOrders,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Muat ulang pesanan',
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _refreshOrders,
@@ -80,7 +110,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'Pesanan yang dibuat akan muncul di sini.',
+                      'Pesanan yang kamu buat akan muncul di sini.',
                     ),
                   ),
                 ],
@@ -99,6 +129,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
                 final formattedDate =
                     '${date.day}/${date.month}/${date.year}';
+
+                final status = order['status']?.toString() ?? 'Menunggu';
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -124,7 +156,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         children: [
                           Text('Alamat: ${order['address']}'),
                           Text('Tanggal: $formattedDate'),
-                          Text('Status: ${order['status']}'),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Text('Status: '),
+                              Text(
+                                status,
+                                style: TextStyle(
+                                  color: _getStatusColor(status),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                           if ((order['notes'] as String? ?? '').isNotEmpty)
                             Text('Catatan: ${order['notes']}'),
                         ],

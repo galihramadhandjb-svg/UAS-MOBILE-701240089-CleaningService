@@ -24,8 +24,11 @@ class _MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       const HomeScreen(),
-      const ServicesScreen(),
-      const OrdersScreen(),
+      ServicesScreen(user: widget.user),
+      OrdersScreen(
+        key: ValueKey('orders-$selectedIndex'),
+        user: widget.user,
+      ),
       ProfileScreen(user: widget.user),
     ];
 

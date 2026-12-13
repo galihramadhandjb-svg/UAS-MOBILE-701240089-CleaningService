@@ -6,9 +6,11 @@ class BookingScreen extends StatefulWidget {
   const BookingScreen({
     super.key,
     this.selectedService,
+    required this.user,
   });
 
   final String? selectedService;
+  final Map<String, dynamic> user;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -21,12 +23,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   String? _selectedService;
   DateTime? _selectedDate;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedService = widget.selectedService;
-  }
+  bool _isSubmitting = false;
 
   final List<String> _services = [
     'Cleaning Rumah',
@@ -35,6 +32,12 @@ class _BookingScreenState extends State<BookingScreen> {
     'Cleaning Kamar Mandi',
     'Deep Cleaning',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedService = widget.selectedService;
+  }
 
   @override
   void dispose() {
@@ -60,55 +63,70 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
- 
-Future<void> _submitBooking() async {
-  if (!_formKey.currentState!.validate()) return;
+  Future<void> _submitBooking() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  if (_selectedDate == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Silakan pilih tanggal layanan.'),
-      ),
-    );
-    return;
-  }
+    if (_selectedDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Silakan pilih tanggal layanan.'),
+        ),
+      );
+      return;
+    }
 
-  try {
-    await DatabaseHelper.instance.createBooking({
-      'service': _selectedService!,
-      'address': _addressController.text.trim(),
-      'booking_date': _selectedDate!.toIso8601String(),
-      'notes': _notesController.text.trim(),
-      'status': 'Menunggu',
-    });
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pesanan berhasil disimpan!'),
-      ),
-    );
-
-    _formKey.currentState!.reset();
-    _addressController.clear();
-    _notesController.clear();
+    if (_isSubmitting) return;
 
     setState(() {
-      _selectedService = null;
-      _selectedDate = null;
+      _isSubmitting = true;
     });
-  } catch (e) {
-    if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Gagal menyimpan pesanan: $e'),
-      ),
-    );
+    try {
+      await DatabaseHelper.instance.createBooking({
+        'user_id': widget.user['id'],
+        'service': _selectedService!,
+        'address': _addressController.text.trim(),
+        'booking_date': _selectedDate!.toIso8601String(),
+        'notes': _notesController.text.trim(),
+        'status': 'Menunggu',
+      });
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pesanan berhasil dikirim. Menunggu persetujuan Admin.',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      _formKey.currentState!.reset();
+      _addressController.clear();
+      _notesController.clear();
+
+      setState(() {
+        _selectedService = null;
+        _selectedDate = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan pesanan: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -231,15 +249,19 @@ Future<void> _submitBooking() async {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _submitBooking,
+                  onPressed: _isSubmitting ? null : _submitBooking,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF168AAD),
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text(
-                    'Kirim Pesanan',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                  child: _isSubmitting
+                      ? const CircularProgressIndicator(
+                          color: Colors.white,
+                        )
+                      : const Text(
+                          'Kirim Pesanan',
+                          style: TextStyle(fontSize: 16),
+                        ),
                 ),
               ),
             ],

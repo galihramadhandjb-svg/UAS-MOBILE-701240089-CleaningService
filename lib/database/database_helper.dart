@@ -26,7 +26,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -36,6 +36,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE bookings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
         service TEXT NOT NULL,
         address TEXT NOT NULL,
         booking_date TEXT NOT NULL,
@@ -54,6 +55,12 @@ class DatabaseHelper {
   ) async {
     if (oldVersion < 2) {
       await _createUsersTable(db);
+    }
+
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE bookings ADD COLUMN user_id INTEGER',
+      );
     }
   }
 
@@ -103,6 +110,18 @@ class DatabaseHelper {
     });
   }
 
+  // Mengubah role akun menjadi Admin untuk keperluan pengaturan awal.
+  Future<int> promoteUserToAdmin(String email) async {
+    final db = await instance.database;
+
+    return await db.update(
+      'users',
+      {'role': 'admin'},
+      where: 'email = ?',
+      whereArgs: [email.trim().toLowerCase()],
+    );
+  }
+
   Future<Map<String, dynamic>?> loginUser({
     required String email,
     required String password,
@@ -128,6 +147,7 @@ class DatabaseHelper {
     return user;
   }
 
+  // Membuat pesanan pelanggan.
   Future<int> createBooking(Map<String, dynamic> booking) async {
     final db = await instance.database;
 
@@ -138,15 +158,52 @@ class DatabaseHelper {
     );
   }
 
+  // Mengambil seluruh pesanan beserta identitas pelanggan untuk Admin.
   Future<List<Map<String, dynamic>>> getBookings() async {
+    final db = await instance.database;
+
+    return await db.rawQuery('''
+      SELECT
+        bookings.*,
+        users.name AS customer_name,
+        users.email AS customer_email
+      FROM bookings
+      LEFT JOIN users
+        ON bookings.user_id = users.id
+      ORDER BY bookings.id DESC
+    ''');
+  }
+
+  // Mengambil pesanan milik satu pelanggan.
+  Future<List<Map<String, dynamic>>> getBookingsByUser(
+    int userId,
+  ) async {
     final db = await instance.database;
 
     return await db.query(
       'bookings',
+      where: 'user_id = ?',
+      whereArgs: [userId],
       orderBy: 'id DESC',
     );
   }
 
+  // Mengubah status pesanan oleh Admin.
+  Future<int> updateBookingStatus(
+    int id,
+    String status,
+  ) async {
+    final db = await instance.database;
+
+    return await db.update(
+      'bookings',
+      {'status': status},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Memperbarui informasi pesanan.
   Future<int> updateBooking(
     int id,
     Map<String, dynamic> booking,
@@ -161,6 +218,7 @@ class DatabaseHelper {
     );
   }
 
+  // Menghapus pesanan.
   Future<int> deleteBooking(int id) async {
     final db = await instance.database;
 

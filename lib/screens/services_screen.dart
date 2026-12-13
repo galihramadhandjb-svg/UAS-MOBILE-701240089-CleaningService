@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'booking_screen.dart';
 
 class ServicesScreen extends StatelessWidget {
-  const ServicesScreen({super.key});
+  final Map<String, dynamic> user;
+
+  const ServicesScreen({
+    super.key,
+    required this.user,
+  });
 
   final List<Map<String, dynamic>> services = const [
     {
@@ -96,6 +101,7 @@ class ServicesScreen extends StatelessWidget {
                           MaterialPageRoute(
                             builder: (context) => BookingScreen(
                               selectedService: service['name'] as String,
+                              user: user,
                             ),
                           ),
                         );

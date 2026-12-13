@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'main_navigation.dart';
+import 'admin_screen.dart';
 import 'register_screen.dart';
 import '../database/database_helper.dart';
 
@@ -17,11 +18,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate() || _isLoading) {
       return;
     }
+
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
       final user = await DatabaseHelper.instance.loginUser(
@@ -41,12 +47,23 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-      builder: (context) => MainNavigation(user: user),
-      ),
-      );
+      final role = user['role']?.toString() ?? 'pelanggan';
+
+      if (role == 'admin') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdminScreen(user: user),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => MainNavigation(user: user),
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
 
@@ -56,6 +73,12 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -83,9 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   size: 75,
                   color: Color(0xFF168AAD),
                 ),
-
                 const SizedBox(height: 15),
-
                 const Text(
                   'MadanClean',
                   textAlign: TextAlign.center,
@@ -95,17 +116,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Color(0xFF168AAD),
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 const Text(
                   'Silakan masuk ke akun Anda',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey),
                 ),
-
                 const SizedBox(height: 35),
-
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -127,9 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 18),
-
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -162,11 +177,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 25),
-
                 ElevatedButton(
-                  onPressed: _login,
+                  onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF168AAD),
                     foregroundColor: Colors.white,
@@ -175,17 +188,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Masuk',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Masuk',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
-
                 const SizedBox(height: 15),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
