@@ -32,7 +32,6 @@ class _AdminScreenState extends State<AdminScreen> {
     setState(() {
       _loadOrders();
     });
-
     await _ordersFuture;
   }
 
@@ -44,10 +43,8 @@ class _AdminScreenState extends State<AdminScreen> {
     });
 
     try {
-      final result = await DatabaseHelper.instance.updateBookingStatus(
-        id,
-        status,
-      );
+      final result =
+          await DatabaseHelper.instance.updateBookingStatus(id, status);
 
       if (!mounted) return;
 
@@ -104,6 +101,108 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Widget _buildStatCard({
+    required String title,
+    required int value,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 10),
+            Text(
+              value.toString(),
+              style: const TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboard(List<Map<String, dynamic>> orders) {
+    final total = orders.length;
+    final waiting =
+        orders.where((o) => o['status'] == 'Menunggu').length;
+    final processing =
+        orders.where((o) => o['status'] == 'Diproses').length;
+    final completed =
+        orders.where((o) => o['status'] == 'Selesai').length;
+    final rejected =
+        orders.where((o) => o['status'] == 'Ditolak').length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Dashboard',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: 1.45,
+          children: [
+            _buildStatCard(
+              title: 'Total Pesanan',
+              value: total,
+              icon: Icons.receipt_long,
+              color: const Color(0xFF168AAD),
+            ),
+            _buildStatCard(
+              title: 'Menunggu',
+              value: waiting,
+              icon: Icons.hourglass_empty,
+              color: Colors.orange,
+            ),
+            _buildStatCard(
+              title: 'Diproses',
+              value: processing,
+              icon: Icons.cleaning_services,
+              color: Colors.blue,
+            ),
+            _buildStatCard(
+              title: 'Selesai',
+              value: completed,
+              icon: Icons.check_circle_outline,
+              color: Colors.green,
+            ),
+            _buildStatCard(
+              title: 'Ditolak',
+              value: rejected,
+              icon: Icons.cancel_outlined,
+              color: Colors.red,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildActionButtons(Map<String, dynamic> order) {
     final id = order['id'] as int;
     final status = order['status']?.toString() ?? 'Menunggu';
@@ -113,9 +212,8 @@ class _AdminScreenState extends State<AdminScreen> {
         children: [
           Expanded(
             child: ElevatedButton(
-              onPressed: _isUpdating
-                  ? null
-                  : () => _updateStatus(id, 'Diproses'),
+              onPressed:
+                  _isUpdating ? null : () => _updateStatus(id, 'Diproses'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
@@ -126,9 +224,8 @@ class _AdminScreenState extends State<AdminScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: ElevatedButton(
-              onPressed: _isUpdating
-                  ? null
-                  : () => _updateStatus(id, 'Ditolak'),
+              onPressed:
+                  _isUpdating ? null : () => _updateStatus(id, 'Ditolak'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
@@ -144,9 +241,8 @@ class _AdminScreenState extends State<AdminScreen> {
       return SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: _isUpdating
-              ? null
-              : () => _updateStatus(id, 'Selesai'),
+          onPressed:
+              _isUpdating ? null : () => _updateStatus(id, 'Selesai'),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF168AAD),
             foregroundColor: Colors.white,
@@ -157,6 +253,75 @@ class _AdminScreenState extends State<AdminScreen> {
     }
 
     return const SizedBox.shrink();
+  }
+
+  Widget _buildOrderCard(Map<String, dynamic> order) {
+    final date = DateTime.tryParse(
+      order['booking_date']?.toString() ?? '',
+    );
+
+    final formattedDate = date == null
+        ? '-'
+        : '${date.day}/${date.month}/${date.year}';
+
+    final status = order['status']?.toString() ?? 'Menunggu';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              order['service']?.toString() ?? '-',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Divider(),
+            const Text(
+              'Informasi Pelanggan',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Nama: ${order['customer_name'] ?? 'Tidak diketahui'}',
+            ),
+            Text(
+              'Email: ${order['customer_email'] ?? 'Tidak diketahui'}',
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Informasi Pesanan',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text('ID Pesanan: ${order['id']}'),
+            Text('Alamat: ${order['address'] ?? '-'}'),
+            Text('Tanggal: $formattedDate'),
+            if ((order['notes']?.toString() ?? '').isNotEmpty)
+              Text('Catatan: ${order['notes']}'),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Text('Status: '),
+                Text(
+                  status,
+                  style: TextStyle(
+                    color: _getStatusColor(status),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _buildActionButtons(order),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -203,111 +368,39 @@ class _AdminScreenState extends State<AdminScreen> {
 
           final orders = snapshot.data ?? [];
 
-          if (orders.isEmpty) {
-            return RefreshIndicator(
-              onRefresh: _refreshOrders,
-              child: ListView(
-                children: const [
-                  SizedBox(height: 150),
-                  Icon(
-                    Icons.inbox_outlined,
-                    size: 70,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Center(
-                    child: Text(
-                      'Belum ada pesanan masuk',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
           return RefreshIndicator(
             onRefresh: _refreshOrders,
-            child: ListView.builder(
+            child: ListView(
               padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final order = orders[index];
-
-                final date = DateTime.parse(
-                  order['booking_date'] as String,
-                );
-
-                final formattedDate =
-                    '${date.day}/${date.month}/${date.year}';
-
-                final status =
-                    order['status']?.toString() ?? 'Menunggu';
-
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
+              children: [
+                _buildDashboard(orders),
+                const SizedBox(height: 24),
+                const Text(
+                  'Daftar Pesanan Pelanggan',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (orders.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 35),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          order['service']?.toString() ?? '-',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 65,
+                          color: Colors.grey,
                         ),
-                        const Divider(),
-                        const Text(
-                          'Informasi Pelanggan',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Nama: ${order['customer_name'] ?? 'Tidak diketahui'}',
-                        ),
-                        Text(
-                          'Email: ${order['customer_email'] ?? 'Tidak diketahui'}',
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Informasi Pesanan',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text('ID Pesanan: ${order['id']}'),
-                        Text('Alamat: ${order['address'] ?? '-'}'),
-                        Text('Tanggal: $formattedDate'),
-                        if ((order['notes']?.toString() ?? '').isNotEmpty)
-                          Text('Catatan: ${order['notes']}'),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            const Text('Status: '),
-                            Text(
-                              status,
-                              style: TextStyle(
-                                color: _getStatusColor(status),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        _buildActionButtons(order),
+                        SizedBox(height: 12),
+                        Text('Belum ada pesanan masuk'),
                       ],
                     ),
-                  ),
-                );
-              },
+                  )
+                else
+                  ...orders.map(_buildOrderCard),
+              ],
             ),
           );
         },
