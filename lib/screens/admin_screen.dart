@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../database/database_helper.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -184,10 +184,7 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
 
-          _buildMenuItem(
-            'Dashboard',
-            Icons.dashboard_outlined,
-          ),
+          _buildMenuItem('Dashboard', Icons.dashboard_outlined),
 
           const Padding(
             padding: EdgeInsets.symmetric(
@@ -317,7 +314,7 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
-  // KART STATISTIK DASHBOARD
+  // KART STATISTIK
 
   Widget _buildStatCard({
     required String title,
@@ -349,6 +346,148 @@ class _AdminScreenState extends State<AdminScreen> {
                 color: Colors.grey,
                 fontSize: 13,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // GRAFIK STATISTIK PESANAN
+
+  Widget _buildStatusChart({
+    required int waiting,
+    required int processing,
+    required int completed,
+    required int rejected,
+  }) {
+    final data = [
+      {
+        'label': 'Menunggu',
+        'value': waiting,
+        'color': Colors.orange,
+      },
+      {
+        'label': 'Diproses',
+        'value': processing,
+        'color': Colors.blue,
+      },
+      {
+        'label': 'Selesai',
+        'value': completed,
+        'color': Colors.green,
+      },
+      {
+        'label': 'Ditolak',
+        'value': rejected,
+        'color': Colors.red,
+      },
+    ];
+
+    final highestValue = data
+        .map((item) => item['value'] as int)
+        .fold<int>(
+          0,
+          (previous, value) =>
+              value > previous ? value : previous,
+        );
+
+    return Card(
+      color: Colors.white,
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Grafik Statistik Pesanan',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              'Jumlah pesanan berdasarkan status',
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 13,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            SizedBox(
+              height: 220,
+              child: BarChart(
+                BarChartData(
+                  maxY: highestValue == 0
+                      ? 5
+                      : highestValue.toDouble() + 2,
+                  alignment: BarChartAlignment.spaceAround,
+                  barTouchData: BarTouchData(
+                    enabled: true,
+                  ),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                  ),
+                  borderData: FlBorderData(
+                    show: false,
+                  ),
+                  titlesData: FlTitlesData(
+                    show: false,
+                  ),
+                  barGroups: List.generate(
+                    data.length,
+                    (index) {
+                      final item = data[index];
+
+                      return BarChartGroupData(
+                        x: index,
+                        barRods: [
+                          BarChartRodData(
+                            toY: (item['value'] as int).toDouble(),
+                            color: item['color'] as Color,
+                            width: 30,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Wrap(
+              spacing: 18,
+              runSpacing: 12,
+              children: data.map((item) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: item['color'] as Color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      '${item['label']} (${item['value']})',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ],
+                );
+              }).toList(),
             ),
           ],
         ),
@@ -447,6 +586,15 @@ class _AdminScreenState extends State<AdminScreen> {
           ],
         ),
 
+        const SizedBox(height: 25),
+
+        _buildStatusChart(
+          waiting: waiting,
+          processing: processing,
+          completed: completed,
+          rejected: rejected,
+        ),
+
         const SizedBox(height: 30),
 
         const Text(
@@ -495,7 +643,9 @@ class _AdminScreenState extends State<AdminScreen> {
               child: const Text('Terima'),
             ),
           ),
+
           const SizedBox(width: 10),
+
           Expanded(
             child: ElevatedButton(
               onPressed: _isUpdating
@@ -564,6 +714,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                   ),
                 ),
+
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -683,6 +834,8 @@ class _AdminScreenState extends State<AdminScreen> {
       ],
     );
   }
+
+  // BUILD UTAMA
 
   @override
   Widget build(BuildContext context) {
