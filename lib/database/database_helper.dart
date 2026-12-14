@@ -178,6 +178,23 @@ class DatabaseHelper {
     );
   }
 
+  // Mengambil seluruh data pengguna untuk Admin.
+  // Data password tidak disertakan.
+  Future<List<Map<String, dynamic>>> getUsers() async {
+    final db = await instance.database;
+
+    return await db.query(
+      'users',
+      columns: [
+        'id',
+        'name',
+        'email',
+        'role',
+      ],
+      orderBy: 'id DESC',
+    );
+  }
+
   // Menambahkan alamat pelanggan.
   Future<int> addAddress({
     required int userId,

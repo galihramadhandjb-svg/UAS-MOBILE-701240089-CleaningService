@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../database/database_helper.dart';
+import 'users_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -141,131 +143,160 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  // SIDEBAR KIRI
+  // SIDEBAR KIRI - SUDAH DIPERBAIKI
 
   Widget _buildSidebar() {
     return Container(
       width: 235,
       color: sidebarColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(22, 28, 16, 8),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.cleaning_services,
-                  color: Colors.white,
-                  size: 30,
-                ),
-                SizedBox(width: 10),
-                Text(
-                  'MadanClean',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 5, 16, 25),
-            child: Text(
-              'ADMIN PANEL',
-              style: TextStyle(
-                color: Colors.white60,
-                fontSize: 11,
-                letterSpacing: 2,
-              ),
-            ),
-          ),
-
-          _buildMenuItem('Dashboard', Icons.dashboard_outlined),
-
-          const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 12,
-            ),
-            child: Divider(color: Colors.white24),
-          ),
-
-          const Padding(
-            padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
-            child: Text(
-              'MANAJEMEN PESANAN',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-
-          _buildMenuItem(
-            'Semua Pesanan',
-            Icons.receipt_long_outlined,
-          ),
-
-          _buildMenuItem(
-            'Menunggu',
-            Icons.hourglass_empty,
-          ),
-
-          _buildMenuItem(
-            'Diproses',
-            Icons.cleaning_services_outlined,
-          ),
-
-          _buildMenuItem(
-            'Selesai',
-            Icons.check_circle_outline,
-          ),
-
-          _buildMenuItem(
-            'Ditolak',
-            Icons.cancel_outlined,
-          ),
-
-          const Spacer(),
-
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Divider(color: Colors.white24),
-          ),
-
-          InkWell(
-            onTap: _logout,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 22,
-                vertical: 18,
-              ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 28, 16, 8),
               child: Row(
                 children: [
                   Icon(
-                    Icons.logout,
+                    Icons.cleaning_services,
                     color: Colors.white,
+                    size: 30,
                   ),
-                  SizedBox(width: 14),
+                  SizedBox(width: 10),
                   Text(
-                    'Keluar',
+                    'MadanClean',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
 
-          const SizedBox(height: 12),
-        ],
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 5, 16, 25),
+              child: Text(
+                'ADMIN PANEL',
+                style: TextStyle(
+                  color: Colors.white60,
+                  fontSize: 11,
+                  letterSpacing: 2,
+                ),
+              ),
+            ),
+
+            _buildMenuItem('Dashboard', Icons.dashboard_outlined),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
+              child: Text(
+                'MANAJEMEN PESANAN',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            _buildMenuItem(
+              'Semua Pesanan',
+              Icons.receipt_long_outlined,
+            ),
+
+            _buildMenuItem(
+              'Menunggu',
+              Icons.hourglass_empty,
+            ),
+
+            _buildMenuItem(
+              'Diproses',
+              Icons.cleaning_services_outlined,
+            ),
+
+            _buildMenuItem(
+              'Selesai',
+              Icons.check_circle_outline,
+            ),
+
+            _buildMenuItem(
+              'Ditolak',
+              Icons.cancel_outlined,
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
+              child: Text(
+                'MANAJEMEN PENGGUNA',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            _buildMenuItem(
+              'Manajemen Pengguna',
+              Icons.people_outline,
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            InkWell(
+              onTap: _logout,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 18,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.logout,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: 14),
+                    Text(
+                      'Keluar',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
@@ -842,61 +873,65 @@ class _AdminScreenState extends State<AdminScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FA),
 
-      appBar: AppBar(
-        title: Text(
-          _selectedMenu,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 1,
-        actions: [
-          IconButton(
-            onPressed: _refreshOrders,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Muat ulang data',
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
+      appBar: _selectedMenu == 'Manajemen Pengguna'
+          ? null
+          : AppBar(
+              title: Text(
+                _selectedMenu,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black87,
+              elevation: 1,
+              actions: [
+                IconButton(
+                  onPressed: _refreshOrders,
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'Muat ulang data',
+                ),
+                const SizedBox(width: 12),
+              ],
+            ),
 
       body: Row(
         children: [
           _buildSidebar(),
 
           Expanded(
-            child: FutureBuilder<List<Map<String, dynamic>>>(
-              future: _ordersFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
+            child: _selectedMenu == 'Manajemen Pengguna'
+                ? const UsersScreen()
+                : FutureBuilder<List<Map<String, dynamic>>>(
+                    future: _ordersFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
 
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      'Terjadi kesalahan: ${snapshot.error}',
-                    ),
-                  );
-                }
+                      if (snapshot.hasError) {
+                        return Center(
+                          child: Text(
+                            'Terjadi kesalahan: ${snapshot.error}',
+                          ),
+                        );
+                      }
 
-                final orders = snapshot.data ?? [];
+                      final orders = snapshot.data ?? [];
 
-                if (_selectedMenu == 'Dashboard') {
-                  return _buildDashboard(orders);
-                }
+                      if (_selectedMenu == 'Dashboard') {
+                        return _buildDashboard(orders);
+                      }
 
-                return _buildOrderPage(
-                  orders,
-                  _selectedMenu,
-                );
-              },
-            ),
+                      return _buildOrderPage(
+                        orders,
+                        _selectedMenu,
+                      );
+                    },
+                  ),
           ),
         ],
       ),
