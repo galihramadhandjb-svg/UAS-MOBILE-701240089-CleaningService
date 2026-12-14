@@ -1,8 +1,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../database/database_helper.dart';
 import 'users_screen.dart';
+import 'admin_services_screen.dart';
+import 'reports_screen.dart';
+import 'promo_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -18,8 +22,11 @@ class AdminScreen extends StatefulWidget {
 
 class _AdminScreenState extends State<AdminScreen> {
   late Future<List<Map<String, dynamic>>> _ordersFuture;
+  late Future<List<Map<String, dynamic>>> _notificationsFuture;
 
   bool _isUpdating = false;
+  bool _isMarkingNotifications = false;
+
   String _selectedMenu = 'Dashboard';
 
   final Color primaryColor = const Color(0xFF168AAD);
@@ -29,23 +36,45 @@ class _AdminScreenState extends State<AdminScreen> {
   void initState() {
     super.initState();
     _loadOrders();
+    _loadNotifications();
   }
 
   void _loadOrders() {
     _ordersFuture = DatabaseHelper.instance.getBookings();
   }
 
+  void _loadNotifications() {
+    _notificationsFuture =
+        DatabaseHelper.instance.getAdminNotifications();
+  }
+
   Future<void> _refreshOrders() async {
     setState(() {
       _loadOrders();
+      _loadNotifications();
     });
 
-    await _ordersFuture;
+    await Future.wait([
+      _ordersFuture,
+      _notificationsFuture,
+    ]);
+  }
+
+  Future<void> _refreshNotifications() async {
+    setState(() {
+      _loadNotifications();
+    });
+
+    await _notificationsFuture;
   }
 
   void _selectMenu(String menu) {
     setState(() {
       _selectedMenu = menu;
+
+      if (menu == 'Notifikasi') {
+        _loadNotifications();
+      }
     });
   }
 
@@ -102,6 +131,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
       setState(() {
         _loadOrders();
+        _loadNotifications();
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -128,6 +158,69 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  // NOTIFIKASI ADMIN
+
+  Future<void> _markNotificationAsRead(int id) async {
+    try {
+      await DatabaseHelper.instance.markNotificationAsRead(id);
+
+      if (!mounted) return;
+
+      setState(() {
+        _loadNotifications();
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memperbarui notifikasi: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _markAllNotificationsAsRead() async {
+    if (_isMarkingNotifications) return;
+
+    setState(() {
+      _isMarkingNotifications = true;
+    });
+
+    try {
+      await DatabaseHelper.instance.markAllAdminNotificationsAsRead();
+
+      if (!mounted) return;
+
+      setState(() {
+        _loadNotifications();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Semua notifikasi sudah dibaca.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memperbarui notifikasi: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isMarkingNotifications = false;
+        });
+      }
+    }
+  }
+
   Color _getStatusColor(String status) {
     switch (status) {
       case 'Menunggu':
@@ -143,7 +236,19 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  // SIDEBAR KIRI - SUDAH DIPERBAIKI
+  String _formatNotificationDate(dynamic value) {
+    if (value == null) return '-';
+
+    final date = DateTime.tryParse(value.toString());
+
+    if (date == null) return value.toString();
+
+    return '${date.day}/${date.month}/${date.year} '
+        '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  // SIDEBAR KIRI
 
   Widget _buildSidebar() {
     return Container(
@@ -235,6 +340,11 @@ class _AdminScreenState extends State<AdminScreen> {
               Icons.cancel_outlined,
             ),
 
+            _buildMenuItem(
+              'Notifikasi',
+              Icons.notifications_outlined,
+            ),
+
             const Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 20,
@@ -258,6 +368,81 @@ class _AdminScreenState extends State<AdminScreen> {
             _buildMenuItem(
               'Manajemen Pengguna',
               Icons.people_outline,
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
+              child: Text(
+                'MANAJEMEN LAYANAN',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            _buildMenuItem(
+              'Manajemen Layanan',
+              Icons.cleaning_services_outlined,
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
+              child: Text(
+                'MANAJEMEN PROMO',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            _buildMenuItem(
+              'Manajemen Promo',
+              Icons.local_offer_outlined,
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              child: Divider(color: Colors.white24),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 0, 16, 10),
+              child: Text(
+                'LAPORAN',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            _buildMenuItem(
+              'Laporan Pesanan',
+              Icons.bar_chart_outlined,
             ),
 
             const Padding(
@@ -329,15 +514,49 @@ class _AdminScreenState extends State<AdminScreen> {
                 size: 20,
               ),
               const SizedBox(width: 13),
-              Text(
-                title,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight:
-                      selected ? FontWeight.bold : FontWeight.normal,
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight:
+                        selected ? FontWeight.bold : FontWeight.normal,
+                  ),
                 ),
               ),
+
+              if (title == 'Notifikasi')
+                FutureBuilder<int>(
+                  future: DatabaseHelper.instance
+                      .getUnreadAdminNotificationsCount(),
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+
+                    if (count <= 0) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        count > 99 ? '99+' : '$count',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  },
+                ),
             ],
           ),
         ),
@@ -526,7 +745,7 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
-  // DASHBOARD KANAN
+  // DASHBOARD
 
   Widget _buildDashboard(List<Map<String, dynamic>> orders) {
     final total = orders.length;
@@ -650,6 +869,255 @@ class _AdminScreenState extends State<AdminScreen> {
         else
           ...orders.take(5).map(_buildOrderCard),
       ],
+    );
+  }
+
+  // HALAMAN NOTIFIKASI
+
+  Widget _buildNotificationPage() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _notificationsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Gagal memuat notifikasi: ${snapshot.error}',
+            ),
+          );
+        }
+
+        final notifications = snapshot.data ?? [];
+
+        final unreadCount = notifications
+            .where((item) => item['is_read'] == 0)
+            .length;
+
+        return ListView(
+          padding: const EdgeInsets.all(25),
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Notifikasi Admin',
+                    style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                IconButton(
+                  onPressed: _refreshNotifications,
+                  tooltip: 'Muat ulang',
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            Text(
+              '${notifications.length} notifikasi • $unreadCount belum dibaca',
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 13,
+              ),
+            ),
+
+            const SizedBox(height: 18),
+
+            if (unreadCount > 0)
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: _isMarkingNotifications
+                      ? null
+                      : _markAllNotificationsAsRead,
+                  icon: const Icon(Icons.done_all),
+                  label: const Text('Tandai semua dibaca'),
+                ),
+              ),
+
+            const SizedBox(height: 12),
+
+            if (notifications.isEmpty)
+              Card(
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.all(35),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.notifications_off_outlined,
+                        size: 60,
+                        color: Colors.grey.shade400,
+                      ),
+                      const SizedBox(height: 15),
+                      const Text(
+                        'Belum ada notifikasi.',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Notifikasi pesanan baru akan muncul di sini.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              ...notifications.map(_buildNotificationCard),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildNotificationCard(
+    Map<String, dynamic> notification,
+  ) {
+    final isRead = notification['is_read'] == 1;
+
+    final title =
+        notification['title']?.toString() ?? 'Notifikasi';
+
+    final message =
+        notification['message']?.toString() ?? '';
+
+    final createdAt = _formatNotificationDate(
+      notification['created_at'],
+    );
+
+    final id = notification['id'] as int;
+
+    return Card(
+      elevation: 1,
+      color: isRead ? Colors.white : const Color(0xFFEAF7FC),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: isRead
+            ? null
+            : () => _markNotificationAsRead(id),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 45,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: primaryColor.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.notifications_active_outlined,
+                  color: primaryColor,
+                  size: 23,
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontWeight: isRead
+                                  ? FontWeight.w500
+                                  : FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+
+                        if (!isRead)
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 7),
+
+                    Text(
+                      message,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.black87,
+                      ),
+                    ),
+
+                    const SizedBox(height: 9),
+
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time,
+                          size: 13,
+                          color: Colors.grey,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          createdAt,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+
+                        const Spacer(),
+
+                        if (!isRead)
+                          const Text(
+                            'Ketuk untuk dibaca',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF168AAD),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          )
+                        else
+                          const Text(
+                            'Sudah dibaca',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.green,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -870,10 +1338,16 @@ class _AdminScreenState extends State<AdminScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isManagementPage =
+        _selectedMenu == 'Manajemen Pengguna' ||
+        _selectedMenu == 'Manajemen Layanan' ||
+        _selectedMenu == 'Laporan Pesanan' ||
+        _selectedMenu == 'Manajemen Promo';
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FA),
 
-      appBar: _selectedMenu == 'Manajemen Pengguna'
+      appBar: isManagementPage
           ? null
           : AppBar(
               title: Text(
@@ -886,11 +1360,53 @@ class _AdminScreenState extends State<AdminScreen> {
               foregroundColor: Colors.black87,
               elevation: 1,
               actions: [
+                if (_selectedMenu != 'Notifikasi')
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          _selectMenu('Notifikasi');
+                        },
+                        icon: const Icon(
+                          Icons.notifications_outlined,
+                        ),
+                        tooltip: 'Notifikasi',
+                      ),
+
+                      Positioned(
+                        right: 8,
+                        top: 7,
+                        child: FutureBuilder<int>(
+                          future: DatabaseHelper.instance
+                              .getUnreadAdminNotificationsCount(),
+                          builder: (context, snapshot) {
+                            final count = snapshot.data ?? 0;
+
+                            if (count <= 0) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Container(
+                              width: 10,
+                              height: 10,
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+
                 IconButton(
                   onPressed: _refreshOrders,
                   icon: const Icon(Icons.refresh),
                   tooltip: 'Muat ulang data',
                 ),
+
                 const SizedBox(width: 12),
               ],
             ),
@@ -902,36 +1418,46 @@ class _AdminScreenState extends State<AdminScreen> {
           Expanded(
             child: _selectedMenu == 'Manajemen Pengguna'
                 ? const UsersScreen()
-                : FutureBuilder<List<Map<String, dynamic>>>(
-                    future: _ordersFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
-                      }
+                : _selectedMenu == 'Manajemen Layanan'
+                    ? const AdminServicesScreen()
+                    : _selectedMenu == 'Laporan Pesanan'
+                        ? const ReportsScreen()
+                        : _selectedMenu == 'Manajemen Promo'
+                            ? const PromoScreen()
+                            : _selectedMenu == 'Notifikasi'
+                                ? _buildNotificationPage()
+                                : FutureBuilder<
+                                    List<Map<String, dynamic>>>(
+                                    future: _ordersFuture,
+                                    builder: (context, snapshot) {
+                                      if (snapshot.connectionState ==
+                                          ConnectionState.waiting) {
+                                        return const Center(
+                                          child:
+                                              CircularProgressIndicator(),
+                                        );
+                                      }
 
-                      if (snapshot.hasError) {
-                        return Center(
-                          child: Text(
-                            'Terjadi kesalahan: ${snapshot.error}',
-                          ),
-                        );
-                      }
+                                      if (snapshot.hasError) {
+                                        return Center(
+                                          child: Text(
+                                            'Terjadi kesalahan: ${snapshot.error}',
+                                          ),
+                                        );
+                                      }
 
-                      final orders = snapshot.data ?? [];
+                                      final orders = snapshot.data ?? [];
 
-                      if (_selectedMenu == 'Dashboard') {
-                        return _buildDashboard(orders);
-                      }
+                                      if (_selectedMenu == 'Dashboard') {
+                                        return _buildDashboard(orders);
+                                      }
 
-                      return _buildOrderPage(
-                        orders,
-                        _selectedMenu,
-                      );
-                    },
-                  ),
+                                      return _buildOrderPage(
+                                        orders,
+                                        _selectedMenu,
+                                      );
+                                    },
+                                  ),
           ),
         ],
       ),

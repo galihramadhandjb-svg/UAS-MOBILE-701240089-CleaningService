@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:madanclean/main.dart';
+
 import 'services_screen.dart';
 import 'orders_screen.dart';
 import 'profile_screen.dart';
@@ -20,13 +21,28 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int selectedIndex = 0;
 
+  void _openServices() {
+    setState(() {
+      selectedIndex = 1;
+    });
+  }
+
+  void _openOrders() {
+    setState(() {
+      selectedIndex = 2;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
-      const HomeScreen(),
+      HomeScreen(
+        onOpenServices: _openServices,
+        onOpenOrders: _openOrders,
+      ),
       ServicesScreen(user: widget.user),
       OrdersScreen(
-        key: ValueKey('orders-$selectedIndex'),
+        key: const ValueKey('customer-orders'),
         user: widget.user,
       ),
       ProfileScreen(user: widget.user),
