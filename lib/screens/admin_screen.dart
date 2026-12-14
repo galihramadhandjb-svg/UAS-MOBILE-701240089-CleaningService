@@ -17,6 +17,7 @@ class AdminScreen extends StatefulWidget {
 class _AdminScreenState extends State<AdminScreen> {
   late Future<List<Map<String, dynamic>>> _ordersFuture;
   bool _isUpdating = false;
+  String _selectedFilter = 'Total Pesanan';
 
   @override
   void initState() {
@@ -107,31 +108,49 @@ class _AdminScreenState extends State<AdminScreen> {
     required IconData icon,
     required Color color,
   }) {
+    final isSelected = _selectedFilter == title;
+
     return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 10),
-            Text(
-              value.toString(),
-              style: const TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
+      elevation: isSelected ? 5 : 2,
+      color: isSelected ? color.withOpacity(0.12) : Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _selectedFilter = title;
+          });
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(icon, color: color, size: 28),
+                  if (isSelected)
+                    Icon(Icons.check_circle, color: color, size: 18),
+                ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
+              const SizedBox(height: 10),
+              Text(
+                value.toString(),
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -368,6 +387,12 @@ class _AdminScreenState extends State<AdminScreen> {
 
           final orders = snapshot.data ?? [];
 
+          final filteredOrders = _selectedFilter == 'Total Pesanan'
+              ? orders
+              : orders
+                  .where((order) => order['status'] == _selectedFilter)
+                  .toList();
+
           return RefreshIndicator(
             onRefresh: _refreshOrders,
             child: ListView(
@@ -375,31 +400,38 @@ class _AdminScreenState extends State<AdminScreen> {
               children: [
                 _buildDashboard(orders),
                 const SizedBox(height: 24),
-                const Text(
-                  'Daftar Pesanan Pelanggan',
-                  style: TextStyle(
+                Text(
+                  _selectedFilter == 'Total Pesanan'
+                      ? 'Daftar Semua Pesanan'
+                      : 'Daftar Pesanan $_selectedFilter',
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (orders.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 35),
+                if (filteredOrders.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 35),
                     child: Column(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.inbox_outlined,
                           size: 65,
                           color: Colors.grey,
                         ),
-                        SizedBox(height: 12),
-                        Text('Belum ada pesanan masuk'),
+                        const SizedBox(height: 12),
+                        Text(
+                          orders.isEmpty
+                              ? 'Belum ada pesanan masuk'
+                              : 'Tidak ada pesanan dengan status $_selectedFilter',
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                     ),
                   )
                 else
-                  ...orders.map(_buildOrderCard),
+                  ...filteredOrders.map(_buildOrderCard),
               ],
             ),
           );
