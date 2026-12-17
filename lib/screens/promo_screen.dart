@@ -59,150 +59,151 @@ class _PromoScreenState extends State<PromoScreen> {
 
     final formKey = GlobalKey<FormState>();
 
-    await showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(
-            isEditing ? 'Edit Promo' : 'Tambah Promo',
-          ),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nama Promo',
-                      prefixIcon: Icon(Icons.local_offer_outlined),
-                      border: OutlineInputBorder(),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: Text(
+              isEditing ? 'Edit Promo' : 'Tambah Promo',
+            ),
+            content: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama Promo',
+                        prefixIcon: Icon(Icons.local_offer_outlined),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Nama promo wajib diisi';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Nama promo wajib diisi';
-                      }
-                      return null;
-                    },
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  TextFormField(
-                    controller: descriptionController,
-                    maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Deskripsi Promo',
-                      prefixIcon: Icon(Icons.description_outlined),
-                      border: OutlineInputBorder(),
+                    const SizedBox(height: 15),
+                    TextFormField(
+                      controller: descriptionController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: 'Deskripsi Promo',
+                        prefixIcon: Icon(Icons.description_outlined),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Deskripsi promo wajib diisi';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Deskripsi promo wajib diisi';
-                      }
-                      return null;
-                    },
-                  ),
+                    const SizedBox(height: 15),
+                    TextFormField(
+                      controller: discountController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Diskon (%)',
+                        prefixIcon: Icon(Icons.percent),
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final discount = int.tryParse(value ?? '');
 
-                  const SizedBox(height: 15),
+                        if (discount == null ||
+                            discount < 1 ||
+                            discount > 100) {
+                          return 'Masukkan diskon 1 sampai 100';
+                        }
 
-                  TextFormField(
-                    controller: discountController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Diskon (%)',
-                      prefixIcon: Icon(Icons.percent),
-                      border: OutlineInputBorder(),
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      final discount = int.tryParse(value ?? '');
-
-                      if (discount == null ||
-                          discount < 1 ||
-                          discount > 100) {
-                        return 'Masukkan diskon 1 sampai 100';
-                      }
-
-                      return null;
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: Colors.white,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Batal'),
               ),
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
 
-                final discount = int.parse(
-                  discountController.text.trim(),
-                );
+                  final discount = int.parse(
+                    discountController.text.trim(),
+                  );
 
-                try {
-                  if (isEditing) {
-                    await DatabaseHelper.instance.updatePromo(
-                      id: promo['id'] as int,
-                      name: nameController.text,
-                      description: descriptionController.text,
-                      discountPercent: discount,
+                  final navigator = Navigator.of(dialogContext);
+                  final messenger = ScaffoldMessenger.of(context);
+
+                  try {
+                    if (isEditing) {
+                      await DatabaseHelper.instance.updatePromo(
+                        id: promo['id'] as int,
+                        name: nameController.text,
+                        description: descriptionController.text,
+                        discountPercent: discount,
+                      );
+                    } else {
+                      await DatabaseHelper.instance.addPromo(
+                        name: nameController.text,
+                        description: descriptionController.text,
+                        discountPercent: discount,
+                      );
+                    }
+
+                    if (!mounted || !dialogContext.mounted) return;
+
+                    navigator.pop();
+
+                    await _refreshPromos();
+
+                    if (!mounted) return;
+
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isEditing
+                              ? 'Promo berhasil diperbarui.'
+                              : 'Promo berhasil ditambahkan.',
+                        ),
+                        backgroundColor: Colors.green,
+                      ),
                     );
-                  } else {
-                    await DatabaseHelper.instance.addPromo(
-                      name: nameController.text,
-                      description: descriptionController.text,
-                      discountPercent: discount,
+                  } catch (e) {
+                    if (!mounted) return;
+
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('Gagal menyimpan promo: $e'),
+                        backgroundColor: Colors.red,
+                      ),
                     );
                   }
-
-                  if (!mounted) return;
-
-                  Navigator.pop(dialogContext);
-
-                  await _refreshPromos();
-
-                  if (!mounted) return;
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isEditing
-                            ? 'Promo berhasil diperbarui.'
-                            : 'Promo berhasil ditambahkan.',
-                      ),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } catch (e) {
-                  if (!mounted) return;
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Gagal menyimpan promo: $e'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              child: Text(isEditing ? 'Simpan' : 'Tambah'),
-            ),
-          ],
-        );
-      },
-    );
-
-    nameController.dispose();
-    descriptionController.dispose();
-    discountController.dispose();
+                },
+                child: Text(isEditing ? 'Simpan' : 'Tambah'),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      nameController.dispose();
+      descriptionController.dispose();
+      discountController.dispose();
+    }
   }
 
   Future<void> _togglePromo(
@@ -266,7 +267,7 @@ class _PromoScreenState extends State<PromoScreen> {
       ),
     );
 
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
 
     try {
       await DatabaseHelper.instance.deletePromo(
@@ -317,7 +318,7 @@ class _PromoScreenState extends State<PromoScreen> {
                   width: 55,
                   height: 55,
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.12),
+                    color: Colors.orange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -326,9 +327,7 @@ class _PromoScreenState extends State<PromoScreen> {
                     size: 30,
                   ),
                 ),
-
                 const SizedBox(width: 14),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,7 +350,6 @@ class _PromoScreenState extends State<PromoScreen> {
                     ],
                   ),
                 ),
-
                 Text(
                   '${promo['discount_percent']}%',
                   style: const TextStyle(
@@ -362,9 +360,7 @@ class _PromoScreenState extends State<PromoScreen> {
                 ),
               ],
             ),
-
             const Divider(height: 25),
-
             Row(
               children: [
                 Icon(
@@ -390,9 +386,7 @@ class _PromoScreenState extends State<PromoScreen> {
                 ),
               ],
             ),
-
             const SizedBox(height: 12),
-
             Row(
               children: [
                 const Text(
@@ -401,7 +395,7 @@ class _PromoScreenState extends State<PromoScreen> {
                 ),
                 Switch(
                   value: isActive,
-                  activeColor: primaryColor,
+                  activeThumbColor: primaryColor,
                   onChanged: (value) {
                     _togglePromo(
                       promo['id'] as int,

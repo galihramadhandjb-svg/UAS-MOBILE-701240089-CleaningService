@@ -49,11 +49,8 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<void> _loadData() async {
     try {
-      final services =
-          await DatabaseHelper.instance.getServices();
-
-      final promos =
-          await DatabaseHelper.instance.getActivePromos();
+      final services = await DatabaseHelper.instance.getServices();
+      final promos = await DatabaseHelper.instance.getActivePromos();
 
       if (!mounted) return;
 
@@ -62,11 +59,9 @@ class _BookingScreenState extends State<BookingScreen> {
         _promos = promos;
         _isLoading = false;
 
-        // Pastikan layanan awal memang tersedia.
         if (_selectedService != null &&
             !_services.any(
-              (service) =>
-                  service['name'] == _selectedService,
+              (service) => service['name'] == _selectedService,
             )) {
           _selectedService = null;
         }
@@ -156,6 +151,8 @@ class _BookingScreenState extends State<BookingScreen> {
       ),
     );
 
+    if (!mounted) return;
+
     if (pickedDate != null) {
       setState(() {
         _selectedDate = pickedDate;
@@ -244,7 +241,7 @@ class _BookingScreenState extends State<BookingScreen> {
         color: const Color(0xFFEAF6FA),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: primaryColor.withOpacity(0.3),
+          color: primaryColor.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -258,7 +255,6 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
           ),
           const SizedBox(height: 14),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -266,9 +262,7 @@ class _BookingScreenState extends State<BookingScreen> {
               Text(_formatRupiah(_originalPrice)),
             ],
           ),
-
           const SizedBox(height: 8),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -287,9 +281,7 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
             ],
           ),
-
           const Divider(height: 24),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -341,25 +333,19 @@ class _BookingScreenState extends State<BookingScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     const Text(
                       'Lengkapi informasi berikut untuk memesan layanan.',
                       style: TextStyle(color: Colors.grey),
                     ),
-
                     const SizedBox(height: 24),
-
                     const Text(
                       'Pilih Layanan',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     DropdownButtonFormField<String>(
                       initialValue: _selectedService,
                       decoration: const InputDecoration(
@@ -368,8 +354,7 @@ class _BookingScreenState extends State<BookingScreen> {
                       ),
                       items: _services.map((service) {
                         final name = service['name'] as String;
-                        final price =
-                            (service['price'] as num).toInt();
+                        final price = (service['price'] as num).toInt();
 
                         return DropdownMenuItem<String>(
                           value: name,
@@ -390,18 +375,14 @@ class _BookingScreenState extends State<BookingScreen> {
                         return null;
                       },
                     ),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       'Pilih Promo',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     DropdownButtonFormField<int?>(
                       initialValue: _selectedPromoId,
                       decoration: const InputDecoration(
@@ -415,10 +396,8 @@ class _BookingScreenState extends State<BookingScreen> {
                           child: Text('Tanpa promo'),
                         ),
                         ..._promos.map((promo) {
-                          final id =
-                              (promo['id'] as num).toInt();
-                          final percent =
-                              promo['discount_percent'];
+                          final id = (promo['id'] as num).toInt();
+                          final percent = promo['discount_percent'];
 
                           return DropdownMenuItem<int?>(
                             value: id,
@@ -434,7 +413,6 @@ class _BookingScreenState extends State<BookingScreen> {
                         });
                       },
                     ),
-
                     if (_promos.isEmpty)
                       const Padding(
                         padding: EdgeInsets.only(top: 8),
@@ -446,14 +424,13 @@ class _BookingScreenState extends State<BookingScreen> {
                           ),
                         ),
                       ),
-
                     if (_selectedPromo != null) ...[
                       const SizedBox(height: 8),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.08),
+                          color: Colors.green.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -465,22 +442,16 @@ class _BookingScreenState extends State<BookingScreen> {
                         ),
                       ),
                     ],
-
                     const SizedBox(height: 20),
-
                     _buildPriceSummary(),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       'Alamat Lengkap',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextFormField(
                       controller: _addressController,
                       maxLines: 3,
@@ -489,25 +460,20 @@ class _BookingScreenState extends State<BookingScreen> {
                         hintText: 'Masukkan alamat lengkap',
                       ),
                       validator: (value) {
-                        if (value == null ||
-                            value.trim().isEmpty) {
+                        if (value == null || value.trim().isEmpty) {
                           return 'Alamat wajib diisi.';
                         }
                         return null;
                       },
                     ),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       'Tanggal Layanan',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     InkWell(
                       onTap: _chooseDate,
                       child: InputDecorator(
@@ -524,18 +490,14 @@ class _BookingScreenState extends State<BookingScreen> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 20),
-
                     const Text(
                       'Catatan Tambahan',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextFormField(
                       controller: _notesController,
                       maxLines: 3,
@@ -544,16 +506,12 @@ class _BookingScreenState extends State<BookingScreen> {
                         hintText: 'Catatan (opsional)',
                       ),
                     ),
-
                     const SizedBox(height: 28),
-
                     SizedBox(
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: _isSubmitting
-                            ? null
-                            : _submitBooking,
+                        onPressed: _isSubmitting ? null : _submitBooking,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
                           foregroundColor: Colors.white,

@@ -77,232 +77,241 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
 
     final formKey = GlobalKey<FormState>();
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(
-                isEditing ? 'Edit Layanan' : 'Tambah Layanan',
-              ),
-              content: SizedBox(
-                width: 420,
-                child: SingleChildScrollView(
-                  child: Form(
-                    key: formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TextFormField(
-                          controller: nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Nama Layanan',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.cleaning_services),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: Text(
+                  isEditing ? 'Edit Layanan' : 'Tambah Layanan',
+                ),
+                content: SizedBox(
+                  width: 420,
+                  child: SingleChildScrollView(
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextFormField(
+                            controller: nameController,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama Layanan',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.cleaning_services),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Nama layanan wajib diisi';
+                              }
+                              return null;
+                            },
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Nama layanan wajib diisi';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        TextFormField(
-                          controller: descriptionController,
-                          maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Deskripsi',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.description_outlined),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: descriptionController,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              labelText: 'Deskripsi',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.description_outlined),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Deskripsi wajib diisi';
+                              }
+                              return null;
+                            },
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Deskripsi wajib diisi';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        TextFormField(
-                          controller: priceController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Harga',
-                            prefixText: 'Rp ',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.payments_outlined),
-                          ),
-                          validator: (value) {
-                            final price = int.tryParse(
-                              value?.trim() ?? '',
-                            );
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: priceController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Harga',
+                              prefixText: 'Rp ',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.payments_outlined),
+                            ),
+                            validator: (value) {
+                              final price = int.tryParse(
+                                value?.trim() ?? '',
+                              );
 
-                            if (price == null || price <= 0) {
-                              return 'Masukkan harga yang valid';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        DropdownButtonFormField<String>(
-                          value: selectedIcon,
-                          decoration: const InputDecoration(
-                            labelText: 'Ikon Layanan',
-                            border: OutlineInputBorder(),
+                              if (price == null || price <= 0) {
+                                return 'Masukkan harga yang valid';
+                              }
+                              return null;
+                            },
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'home',
-                              child: Text('Rumah'),
+                          const SizedBox(height: 14),
+                          DropdownButtonFormField<String>(
+                            initialValue: selectedIcon,
+                            decoration: const InputDecoration(
+                              labelText: 'Ikon Layanan',
+                              border: OutlineInputBorder(),
                             ),
-                            DropdownMenuItem(
-                              value: 'bed',
-                              child: Text('Kamar'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'chair',
-                              child: Text('Sofa'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'bath',
-                              child: Text('Kamar Mandi'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'cleaning',
-                              child: Text('Cleaning'),
-                            ),
-                          ],
-                          onChanged: (value) {
-                            if (value != null) {
-                              setDialogState(() {
-                                selectedIcon = value;
-                              });
-                            }
-                          },
-                        ),
-                      ],
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'home',
+                                child: Text('Rumah'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'bed',
+                                child: Text('Kamar'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'chair',
+                                child: Text('Sofa'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'bath',
+                                child: Text('Kamar Mandi'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'cleaning',
+                                child: Text('Cleaning'),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setDialogState(() {
+                                  selectedIcon = value;
+                                });
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: _isSaving
-                      ? null
-                      : () => Navigator.pop(dialogContext),
-                  child: const Text('Batal'),
-                ),
-                ElevatedButton(
-                  onPressed: _isSaving
-                      ? null
-                      : () async {
-                          if (!formKey.currentState!.validate()) {
-                            return;
-                          }
-
-                          setState(() {
-                            _isSaving = true;
-                          });
-
-                          try {
-                            final price = int.parse(
-                              priceController.text.trim(),
-                            );
-
-                            if (isEditing) {
-                              await DatabaseHelper.instance.updateService(
-                                id: service['id'] as int,
-                                name: nameController.text,
-                                description: descriptionController.text,
-                                price: price,
-                                icon: selectedIcon,
-                              );
-                            } else {
-                              await DatabaseHelper.instance.addService(
-                                name: nameController.text,
-                                description: descriptionController.text,
-                                price: price,
-                                icon: selectedIcon,
-                              );
-                            }
-
-                            if (!mounted) return;
-
-                            Navigator.pop(dialogContext);
-
-                            setState(_loadServices);
-
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  isEditing
-                                      ? 'Layanan berhasil diperbarui.'
-                                      : 'Layanan berhasil ditambahkan.',
-                                ),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          } catch (e) {
-                            if (!mounted) return;
-
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Gagal menyimpan layanan: $e'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          } finally {
-                            if (mounted) {
-                              setState(() {
-                                _isSaving = false;
-                              });
-                            }
-                          }
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
+                actions: [
+                  TextButton(
+                    onPressed: _isSaving
+                        ? null
+                        : () => Navigator.pop(dialogContext),
+                    child: const Text('Batal'),
                   ),
-                  child: _isSaving
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(isEditing ? 'Simpan' : 'Tambah'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+                  ElevatedButton(
+                    onPressed: _isSaving
+                        ? null
+                        : () async {
+                            if (!formKey.currentState!.validate()) {
+                              return;
+                            }
 
-    nameController.dispose();
-    descriptionController.dispose();
-    priceController.dispose();
+                            final navigator = Navigator.of(dialogContext);
+                            final messenger = ScaffoldMessenger.of(context);
+
+                            setState(() {
+                              _isSaving = true;
+                            });
+
+                            try {
+                              final price = int.parse(
+                                priceController.text.trim(),
+                              );
+
+                              if (isEditing) {
+                                await DatabaseHelper.instance.updateService(
+                                  id: service['id'] as int,
+                                  name: nameController.text,
+                                  description: descriptionController.text,
+                                  price: price,
+                                  icon: selectedIcon,
+                                );
+                              } else {
+                                await DatabaseHelper.instance.addService(
+                                  name: nameController.text,
+                                  description: descriptionController.text,
+                                  price: price,
+                                  icon: selectedIcon,
+                                );
+                              }
+
+                              if (!mounted || !dialogContext.mounted) {
+                                return;
+                              }
+
+                              navigator.pop();
+
+                              setState(_loadServices);
+
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isEditing
+                                        ? 'Layanan berhasil diperbarui.'
+                                        : 'Layanan berhasil ditambahkan.',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            } catch (e) {
+                              if (!mounted) return;
+
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Gagal menyimpan layanan: $e',
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            } finally {
+                              if (mounted) {
+                                setState(() {
+                                  _isSaving = false;
+                                });
+                              }
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(isEditing ? 'Simpan' : 'Tambah'),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      nameController.dispose();
+      descriptionController.dispose();
+      priceController.dispose();
+    }
   }
 
   Future<void> _deleteService(Map<String, dynamic> service) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Layanan'),
         content: Text(
           'Yakin ingin menghapus layanan "${service['name']}"?',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -313,7 +322,7 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
       ),
     );
 
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
 
     try {
       await DatabaseHelper.instance.deleteService(

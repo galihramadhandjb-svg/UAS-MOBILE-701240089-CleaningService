@@ -1020,7 +1020,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 width: 45,
                 height: 45,
                 decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.12),
+                  color: primaryColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -1220,7 +1220,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(status).withOpacity(0.12),
+                    color: _getStatusColor(status).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(

@@ -114,7 +114,7 @@ class _AddressScreenState extends State<AddressScreen> {
                 final address = _addressController.text.trim();
 
                 if (label.isEmpty || address.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(
                       content: Text('Semua kolom wajib diisi.'),
                     ),
@@ -138,9 +138,10 @@ class _AddressScreenState extends State<AddressScreen> {
                     );
                   }
 
-                  if (!mounted) return;
+                  if (!dialogContext.mounted) return;
 
                   Navigator.pop(dialogContext);
+
                   await _loadAddresses();
 
                   if (!mounted) return;
@@ -155,7 +156,9 @@ class _AddressScreenState extends State<AddressScreen> {
                     ),
                   );
                 } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  if (!dialogContext.mounted) return;
+
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                     SnackBar(
                       content: Text('Gagal menyimpan alamat: $e'),
                     ),
@@ -201,7 +204,7 @@ class _AddressScreenState extends State<AddressScreen> {
       },
     );
 
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
 
     try {
       await DatabaseHelper.instance.deleteAddress(
